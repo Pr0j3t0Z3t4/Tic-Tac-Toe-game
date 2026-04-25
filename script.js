@@ -28,6 +28,51 @@ const Player = (name, sign) => {
     return { getName, getSign };
 };
 
+const gameController = (function() {
+    const player1 = Player("Lucas", "X");
+    const player2 = Player("Camila", "O");
+    let activePlayer = player1;
+
+    const switchPlayerTurn = () => {
+        activePlayer = activePlayer === player1 ? player2 : player1;
+    };
+
+    const getActivePlayer = () => activePlayer;
+
+    const checkWin = () => {
+        const board = Gameboard.getBoard();
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], 
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], 
+            [0, 4, 8], [2, 4, 6]             
+        ];
+
+        return winConditions.some(combo => 
+            combo.every(index => board[index] === activePlayer.getSign())
+        );
+    };
+
+    const playRound = (index) => {
+        if (Gameboard.setField(index, getActivePlayer().getSign())) {
+            console.log(`${getActivePlayer().getName()} marcou a posição ${index}`);
+            
+            if (checkWin()) {
+                console.log(`🏆 Fim de jogo! ${getActivePlayer().getName()} venceu!`);
+                return;
+            }
+
+            if (!Gameboard.getBoard().includes("")) {
+                console.log("🤝 Empate!");
+                return;
+            }
+
+            switchPlayerTurn();
+        }
+    };
+
+    return { playRound, getActivePlayer };
+})();
+
 const displayController = (function() {
     const boardDiv = document.getElementById("board");
 
