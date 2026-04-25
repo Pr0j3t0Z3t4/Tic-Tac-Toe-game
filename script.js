@@ -21,6 +21,19 @@ const Gameboard = (function() {
     return { getBoard, setField, resetBoard };
 })();
 
+const Player = (name, sign) => {
+    const getName = () => name;
+    const getSign = () => sign;
+
+    return { getName, getSign };
+};
+
+// Teste rápido para o Node:
+const player1 = Player("Lucas", "X");
+const player2 = Player("Camila", "O");
+
+console.log(`${player1.getName()} joga com ${player1.getSign()}`);
+
 // Teste rápido no final do arquivo:
 Gameboard.setField(5, "X");
 console.log(Gameboard.getBoard());
