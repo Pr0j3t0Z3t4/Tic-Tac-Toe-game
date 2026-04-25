@@ -1,18 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css" type="text/css">
-
-    <title>Tic-Tac-Toe</title>
+    <link rel="stylesheet" href="style.css">
+    <title>Tic-Tac-Toe Modern</title>
 </head>
 <body>
-    <div class="board" id="board"></div>
 
+    <div id="setup-box" class="glass-card">
+        <h1>Tic Tac Toe</h1>
+        <p>Insira os nomes para começar</p>
+        
+        <div class="input-group">
+            <div class="field">
+                <label>Jogador 1 (X)</label>
+                <input type="text" id="name1" placeholder="Ex: Lucas" autocomplete="off">
+            </div>
+            <div class="field">
+                <label>Jogador 2 (O)</label>
+                <input type="text" id="name2" placeholder="Ex: Luiza" autocomplete="off">
+            </div>
+        </div>
 
+        <button id="start-btn" class="btn-primary">Iniciar Duelo</button>
+    </div>
 
-    <script src="script.js"></script>
+    <div id="game-area" style="display: none;">
+        <div id="scoreboard" class="glass-card">
+            <div class="score-item">
+                <span id="display-name1">J1</span>
+                <p id="score1">0</p>
+            </div>
+            <div class="vs">VS</div>
+            <div class="score-item">
+                <span id="display-name2">J2</span>
+                <p id="score2">0</p>
+            </div>
+        </div>
 
+        <div class="controls">
+            <button id="next-round" class="btn-outline">Próxima Rodada</button>
+            <button id="full-reset" class="btn-outline">Trocar Jogadores</button>
+        </div>
+
+        <h2 id="message"></h2>
+        
+        <div class="board-container">
+            <div class="board" id="board"></div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
 </body>
 </html>

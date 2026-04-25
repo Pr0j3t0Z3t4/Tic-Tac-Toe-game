@@ -1,103 +1,108 @@
-const Gameboard = (function() {
+const Gameboard = (() => {
     let board = ["", "", "", "", "", "", "", "", ""];
-
-    const getBoard = () => board;
-
-    const setField = (index, sign) => {
-        // Verifica se o index é válido e se o campo está vazio
-        if (index >= 0 && index < board.length && board[index] === "") {
-            board[index] = sign;
-            return true;
-        }
-        return false;
+    return {
+        get: () => board,
+        set: (i, s) => { if(board[i] === "") { board[i] = s; return true; } return false; },
+        reset: () => board = board.map(() => "")
     };
-
-    const resetBoard = () => {
-        for (let i = 0; i < board.length; i++) {
-            board[i] = "";
-        }
-    };
-
-    return { getBoard, setField, resetBoard };
 })();
 
-const Player = (name, sign) => {
-    const getName = () => name;
-    const getSign = () => sign;
+const gameController = (() => {
+    let p1, p2, active, gameOver = false;
+    let s1 = 0, s2 = 0;
 
-    return { getName, getSign };
-};
-
-const gameController = (function() {
-    const player1 = Player("Lucas", "X");
-    const player2 = Player("Camila", "O");
-    let activePlayer = player1;
-
-    const switchPlayerTurn = () => {
-        activePlayer = activePlayer === player1 ? player2 : player1;
+    const init = (n1, n2) => {
+        p1 = { name: n1 || "Jogador 1", sign: "X" };
+        p2 = { name: n2 || "Jogador 2", sign: "O" };
+        active = p1;
+        gameOver = false;
+        Gameboard.reset();
     };
-
-    const getActivePlayer = () => activePlayer;
 
     const checkWin = () => {
-        const board = Gameboard.getBoard();
-        const winConditions = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8], 
-            [0, 3, 6], [1, 4, 7], [2, 5, 8], 
-            [0, 4, 8], [2, 4, 6]             
-        ];
-
-        return winConditions.some(combo => 
-            combo.every(index => board[index] === activePlayer.getSign())
-        );
+        const b = Gameboard.get();
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        return wins.some(c => c.every(i => b[i] === active.sign));
     };
 
-    const playRound = (index) => {
-        if (Gameboard.setField(index, getActivePlayer().getSign())) {
-            console.log(`${getActivePlayer().getName()} marcou a posição ${index}`);
-            
-            if (checkWin()) {
-                console.log(`🏆 Fim de jogo! ${getActivePlayer().getName()} venceu!`);
-                return;
-            }
-
-            if (!Gameboard.getBoard().includes("")) {
-                console.log("🤝 Empate!");
-                return;
-            }
-
-            switchPlayerTurn();
+    const play = (i) => {
+        if (gameOver || !Gameboard.set(i, active.sign)) return null;
+        if (checkWin()) {
+            gameOver = true;
+            active === p1 ? s1++ : s2++;
+            return "win";
         }
+        if (!Gameboard.get().includes("")) return "tie";
+        active = (active === p1) ? p2 : p1;
+        return "continue";
     };
 
-    return { playRound, getActivePlayer };
+    return {
+        init, play,
+        getActive: () => active,
+        getScores: () => ({ s1, s2 }),
+        resetScores: () => { s1 = 0; s2 = 0; },
+        nextRound: () => { Gameboard.reset(); gameOver = false; active = p1; }
+    };
 })();
 
-const displayController = (function() {
-    const boardDiv = document.getElementById("board");
-
+const displayController = (() => {
     const render = () => {
-        // Limpa o tabuleiro antes de renderizar
-        boardDiv.innerHTML = ""; 
-        const board = Gameboard.getBoard();
-
-        board.forEach((mark, index) => {
-            const cellBtn = document.createElement("div");
-            cellBtn.classList.add("cell");
-            cellBtn.textContent = mark;
-            
-            // Adiciona o evento de clique
-            cellBtn.addEventListener("click", () => {
-                gameController.playRound(index);
-                render(); // Atualiza a tela após a jogada
-            });
-
-            boardDiv.appendChild(cellBtn);
+        const boardDiv = document.getElementById("board");
+        boardDiv.innerHTML = "";
+        Gameboard.get().forEach((mark, i) => {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.textContent = mark;
+            cell.onclick = () => {
+                const res = gameController.play(i);
+                if(res) {
+                    render();
+                    const msg = document.getElementById("message");
+                    if(res === "win") {
+                        msg.innerHTML = `<span style="color:#fff">🏆 ${gameController.getActive().name} Venceu!</span>`;
+                        updateScores();
+                    } else if(res === "tie") msg.textContent = "🤝 Empate!";
+                    else msg.textContent = `Vez de: ${gameController.getActive().name}`;
+                }
+            };
+            boardDiv.appendChild(cell);
         });
     };
 
-    return { render };
+    const updateScores = () => {
+        const s = gameController.getScores();
+        document.getElementById("score1").textContent = s.s1;
+        document.getElementById("score2").textContent = s.s2;
+    };
+
+    return { render, updateScores };
 })();
 
-// Chama a função para desenhar o tabuleiro inicial
-displayController.render();
+// EVENTOS
+document.getElementById("start-btn").onclick = () => {
+    const n1 = document.getElementById("name1").value;
+    const n2 = document.getElementById("name2").value;
+    gameController.init(n1, n2);
+    document.getElementById("display-name1").textContent = n1 || "J1";
+    document.getElementById("display-name2").textContent = n2 || "J2";
+    document.getElementById("setup-box").style.display = "none";
+    document.getElementById("game-area").style.display = "block";
+    document.getElementById("message").textContent = `Vez de: ${gameController.getActive().name}`;
+    displayController.updateScores();
+    displayController.render();
+};
+
+document.getElementById("next-round").onclick = () => {
+    gameController.nextRound();
+    document.getElementById("message").textContent = `Vez de: ${gameController.getActive().name}`;
+    displayController.render();
+};
+
+document.getElementById("full-reset").onclick = () => {
+    gameController.resetScores();
+    document.getElementById("game-area").style.display = "none";
+    document.getElementById("setup-box").style.display = "block";
+    document.getElementById("name1").value = "";
+    document.getElementById("name2").value = "";
+};

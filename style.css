@@ -1,15 +1,15 @@
 :root {
-    --bg-main: #292c37;      /* color4: Fundo da página */
-    --board-line: #9f111b;   /* color2: Linhas do tabuleiro */
-    --cell-bg: #000000;      /* color1: Fundo dos quadrados */
-    --text-light: #cccccc;   /* color5: Textos normais */
-    --text-highlight: #b11623; /* color3: Letras X e O */
+    --bg-dark: #12141d;
+    --card-bg: #1e212b;
+    --accent: #e61c2c; 
+    --text-main: #ffffff;
+    --text-dim: #94a3b8;
 }
 
 body {
-    background-color: var(--bg-main);
-    color: var(--text-light);
-    font-family: Arial, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,27 +17,121 @@ body {
     margin: 0;
 }
 
+/* CONTAINER DE IDENTIFICAÇÃO */
+.glass-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    width: 350px;
+}
+
+h1 { margin-top: 0; color: var(--accent); letter-spacing: 2px; }
+p { color: var(--text-dim); margin-bottom: 2rem; font-size: 0.9rem; }
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem; /* Espaço entre os campos */
+    margin-bottom: 2.5rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 8px;
+}
+
+.field label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+input {
+    background: #0f1117;
+    border: 1px solid #334155;
+    padding: 14px;
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+    transition: border 0.3s;
+}
+
+input:focus { border-color: var(--accent); }
+
+/* PLACAR E BOTÕES */
+#scoreboard {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    min-width: 320px;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+}
+
+.score-item span { color: var(--accent); font-weight: bold; }
+.score-item p { font-size: 2.5rem; margin: 0; }
+.vs { opacity: 0.3; font-weight: bold; }
+
+.controls { display: flex; gap: 12px; margin-bottom: 1.5rem; justify-content: center; }
+
+button {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.2s;
+}
+
+.btn-primary { 
+    background: var(--accent); 
+    color: white; 
+    border: none; 
+    width: 100%; /* Botão Iniciar ocupa a largura toda */
+}
+
+.btn-outline { 
+    background: transparent; 
+    border: 2px solid var(--accent); 
+    color: var(--accent); 
+}
+
+button:hover { filter: brightness(1.2); transform: translateY(-1px); }
+
+/* TABULEIRO (CORRIGIDO) */
+.board-container {
+    background-color: var(--accent);
+    padding: 0;
+    border: 2px solid var(--accent);
+    width: fit-content; /* Remove a sobra vermelha lateral */
+    margin: 0 auto;
+    border-radius: 4px;
+}
+
 .board {
     display: grid;
     grid-template-columns: repeat(3, 100px);
-    gap: 5px; /* O gap forma as linhas divisórias automaticamente */
-    background-color: var(--board-line); 
-    border: 5px solid var(--board-line);
+    grid-template-rows: repeat(3, 100px);
+    gap: 2px;
 }
 
 .cell {
     width: 100px;
     height: 100px;
-    background-color: var(--cell-bg);
+    background-color: var(--bg-dark);
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 4rem;
+    font-size: 3.5rem;
     font-weight: bold;
-    color: var(--text-highlight);
+    color: var(--text-main);
     cursor: pointer;
 }
 
-.cell:hover {
-    background-color: #111; /* Leve clareada no preto ao passar o mouse */
-}
+#message { margin: 1rem 0; font-size: 1.4rem; min-height: 1.6rem; }
