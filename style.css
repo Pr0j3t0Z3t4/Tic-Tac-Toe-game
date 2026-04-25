@@ -1,0 +1,43 @@
+:root {
+    --bg-main: #292c37;      /* color4: Fundo da página */
+    --board-line: #9f111b;   /* color2: Linhas do tabuleiro */
+    --cell-bg: #000000;      /* color1: Fundo dos quadrados */
+    --text-light: #cccccc;   /* color5: Textos normais */
+    --text-highlight: #b11623; /* color3: Letras X e O */
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-light);
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 5px; /* O gap forma as linhas divisórias automaticamente */
+    background-color: var(--board-line); 
+    border: 5px solid var(--board-line);
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background-color: var(--cell-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 4rem;
+    font-weight: bold;
+    color: var(--text-highlight);
+    cursor: pointer;
+}
+
+.cell:hover {
+    background-color: #111; /* Leve clareada no preto ao passar o mouse */
+}
